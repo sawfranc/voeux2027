@@ -25,6 +25,8 @@ button:focus-visible{outline:3px solid #fff4e0;outline-offset:4px}
 #open span{font-size:20px}
 #again{min-height:44px;padding:8px 22px;border-radius:22px;background:#fff4e0;color:#3b1245;margin-top:6px}
 #card{padding-bottom:24px}
+#son{position:fixed;top:12px;right:12px;z-index:2;width:46px;height:46px;padding:11px;border-radius:50%;background:#2c0c33;color:#ffc93c}
+#son .off,#son.muet .on{display:none}#son.muet .off{display:inline}
 #photo{display:block;width:auto;max-width:100%;height:auto;max-height:46vh;border:4px solid #ffc93c;margin:6px auto 14px;border-radius:14px}
 .fam{color:#ffc93c}
 #card p{font-size:19px;margin-inline:auto}
@@ -60,15 +62,38 @@ button:focus-visible{outline:3px solid #fff4e0;outline-offset:4px}
 <path fill="#ffc93c" d="M100 50C60 52 34 36 44 16s46-4 56 34c10-38 46-54 56-34s-16 36-56 34z"/>
 <path fill="#c98a14" d="M92 42C72 42 54 34 58 25s24 0 34 17zM108 42c20 0 38-8 34-17s-24 0-34 17z"/></svg>
 <span>La Grande Famille SAWADOGO<br>vous envoie un cadeau.<br>Touchez pour l'ouvrir</span></button>
+<button id="son" hidden aria-label="Couper le son"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <div id="card" hidden>
 <h1>Heureuse année</h1><div class="year">2027</div>
 <img id="photo" src="photo.jpg" alt="Photo de la Grande Famille SAWADOGO" onerror="this.remove()">
-<p>La <b class="fam">Grande Famille SAWADOGO</b>, Bâna-Kiema Bâna-Kiema de Pissila, vous souhaite une heureuse année 2027.</p>
+<p>La <b class="fam">Grande Famille SAWADOGO</b>, Bâna-Kiema de Pissila, vous souhaite une heureuse année 2027.</p>
 <button id="again">Relancer le feu d'artifice</button>
 <a id="wa" href="#">Partager sur WhatsApp</a>
 </div>
 </main>
 <script>{
+// Musique originale : balafon, basse et percussions, jouée par le navigateur
+const PAS=.19,G=[196,220,246.94,293.66,329.63,392,440,493.88,587.33,659.25];
+const AIR=['5.75642.','4.5.7.5.','8.76575.','4.2.3...','5.75642.','4.5.7.8.','9.87685.','7.5.5...'];
+const BAS=[0,4,3,3,0,4,3,0];
+const DUREE=AIR.length*8*PAS*3;
+const musique=(a,out,t0)=>{
+const nb=a.createBuffer(1,a.sampleRate*.2,a.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+const ton=(f,t,v,d,f2)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)};
+const lame=(f,t,v)=>{ton(f*2,t,v,.5);ton(f*7.8,t,v*.22,.09);ton(f*2.01,t,v*.4,.3)};
+const chac=(t,v)=>{const n=a.createBufferSource(),h=a.createBiquadFilter(),g=a.createGain();n.buffer=nb;h.type='highpass';h.frequency.value=5500;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.07);n.connect(h).connect(g).connect(out);n.start(t);n.stop(t+.09)};
+for(let k=0;k<3;k++)AIR.forEach((m,b)=>{for(let i=0;i<8;i++){const t=t0+((k*8+b)*8+i)*PAS;
+if(m[i]!=='.'){const f=G[+m[i]];lame(f,t,.2);if(k&&i%4===0)lame(f/2,t,.1)}
+if(k&&(i===3||i===6))lame(G[BAS[b]+2],t,.07);
+if(i===0||i===3||i===4)ton(G[BAS[b]]/2,t,.2,.4);
+if(i===0||i===5)ton(130,t,.4,.25,55);
+if(i===3||i===6||(k&&i===7))ton(330,t,.15,.1,210);
+chac(t,i%2?.035:.07)}});
+lame(G[5],t0+DUREE,.22);lame(G[2],t0+DUREE,.15);ton(130,t0+DUREE,.4,.4,50)};
+let ac=null,mix=null,vol=null,fin=0,muet=false;
+const jouer=()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+if(!ac){ac=new A();vol=ac.createGain();mix=ac.createDynamicsCompressor();mix.connect(vol).connect(ac.destination);document.getElementById('son').hidden=false}
+ac.resume();if(ac.currentTime>=fin){musique(ac,mix,ac.currentTime+.15);fin=ac.currentTime+DUREE+1}}catch{}};
 const $=i=>document.getElementById(i),c=$('sky'),x=c.getContext('2d'),cols=['#ffc93c','#ff7a59','#2fd6c5','#fff4e0','#ff8fc0'];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let P=[],until=0,next=0,run=false,last=0;
@@ -84,7 +109,9 @@ for(const p of P){p.vx*=.975;p.vy=p.vy*.975+60*d;p.x+=p.vx*d;p.y+=p.vy*d;x.globa
 x.globalAlpha=1;
 if(P.length||t<until)requestAnimationFrame(tick);else run=false};
 const go=()=>{if(calm)return;const t=performance.now();until=t+9000;next=0;if(!run){run=true;last=t;requestAnimationFrame(tick)}};
-$('open').addEventListener('click',()=>{$('open').hidden=true;$('card').hidden=false;$('again').hidden=calm;go()});
-$('again').addEventListener('click',go);
+$('open').addEventListener('click',()=>{$('open').hidden=true;$('card').hidden=false;jouer();$('again').hidden=calm;go()});
+$('again').addEventListener('click',()=>{jouer();go()});
+$('son').addEventListener('click',()=>{muet=!muet;vol.gain.value=muet?0:1;$('son').classList.toggle('muet',muet);$('son').setAttribute('aria-label',muet?'Remettre le son':'Couper le son')});
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 $('wa').href='https://wa.me/?text='+encodeURIComponent('La Grande Famille SAWADOGO vous envoie un cadeau, touchez pour l\'ouvrir : '+location.href.split('#')[0]);
 }</script></body></html>
