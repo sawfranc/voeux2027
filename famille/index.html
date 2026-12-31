@@ -22,7 +22,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:3px solid #fff4e0;outline-offset:4px}
 #open{margin:auto;padding:12px;border-radius:20px;transform:translateY(-6vh)}
 #open svg{display:block;width:min(56vw,240px);margin:0 auto 14px;overflow:visible;animation:hop 1.8s ease-in-out infinite}
-#open span{font-size:20px}
+#open span{display:block;font-size:21px}
+#main{display:block;font:normal 68px/1 system-ui,sans-serif;margin:14px 0 30px;animation:tape .9s ease-in-out infinite}
+@keyframes tape{0%,100%{transform:translateY(-8px)}50%{transform:translateY(20px) scale(.92)}}
 #again{min-height:44px;padding:8px 22px;border-radius:22px;background:#fff4e0;color:#3b1245;margin-top:6px}
 #card{padding-bottom:24px}
 #son{position:fixed;top:12px;right:12px;z-index:2;width:46px;height:46px;padding:11px;border-radius:50%;background:#2c0c33;color:#ffc93c}
@@ -55,13 +57,14 @@ button:focus-visible{outline:3px solid #fff4e0;outline-offset:4px}
 </svg>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
-<button id="open"><svg viewBox="0 0 200 190" aria-hidden="true">
+<button id="open"><span>La Grande Famille SAWADOGO<br>vous envoie un cadeau.<br>Touchez pour l'ouvrir</span>
+<i id="main" aria-hidden="true">👇</i>
+<svg viewBox="0 0 200 190" aria-hidden="true">
 <path fill="#0f9b8e" d="M22 78h156v104H22z"/><path fill="#0a7269" d="M128 78h50v104h-50z"/>
 <path fill="#17bdae" d="M12 50h176v34H12z"/><path fill="#0f9b8e" d="M128 50h60v34h-60z"/>
 <path fill="#ffc93c" d="M86 50h28v132H86z"/>
 <path fill="#ffc93c" d="M100 50C60 52 34 36 44 16s46-4 56 34c10-38 46-54 56-34s-16 36-56 34z"/>
-<path fill="#c98a14" d="M92 42C72 42 54 34 58 25s24 0 34 17zM108 42c20 0 38-8 34-17s-24 0-34 17z"/></svg>
-<span>La Grande Famille SAWADOGO<br>vous envoie un cadeau.<br>Touchez pour l'ouvrir</span></button>
+<path fill="#c98a14" d="M92 42C72 42 54 34 58 25s24 0 34 17zM108 42c20 0 38-8 34-17s-24 0-34 17z"/></svg></button>
 <button id="son" hidden aria-label="Couper le son"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <div id="card" hidden>
 <h1>Heureuse année</h1><div class="year">2027</div>
