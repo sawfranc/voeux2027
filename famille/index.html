@@ -75,28 +75,12 @@ button:focus-visible{outline:3px solid #fff4e0;outline-offset:4px}
 </div>
 </main>
 <script>{
-// Musique originale : balafon, basse et percussions, jouée par le navigateur
-const PAS=.19,G=[196,220,246.94,293.66,329.63,392,440,493.88,587.33,659.25];
-const AIR=['5.75642.','4.5.7.5.','8.76575.','4.2.3...','5.75642.','4.5.7.8.','9.87685.','7.5.5...'];
-const BAS=[0,4,3,3,0,4,3,0];
-const DUREE=AIR.length*8*PAS*3;
-const musique=(a,out,t0)=>{
-const nb=a.createBuffer(1,a.sampleRate*.2,a.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-const ton=(f,t,v,d,f2)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)};
-const lame=(f,t,v)=>{ton(f*2,t,v,.5);ton(f*7.8,t,v*.22,.09);ton(f*2.01,t,v*.4,.3)};
-const chac=(t,v)=>{const n=a.createBufferSource(),h=a.createBiquadFilter(),g=a.createGain();n.buffer=nb;h.type='highpass';h.frequency.value=5500;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.07);n.connect(h).connect(g).connect(out);n.start(t);n.stop(t+.09)};
-for(let k=0;k<3;k++)AIR.forEach((m,b)=>{for(let i=0;i<8;i++){const t=t0+((k*8+b)*8+i)*PAS;
-if(m[i]!=='.'){const f=G[+m[i]];lame(f,t,.2);if(k&&i%4===0)lame(f/2,t,.1)}
-if(k&&(i===3||i===6))lame(G[BAS[b]+2],t,.07);
-if(i===0||i===3||i===4)ton(G[BAS[b]]/2,t,.2,.4);
-if(i===0||i===5)ton(130,t,.4,.25,55);
-if(i===3||i===6||(k&&i===7))ton(330,t,.15,.1,210);
-chac(t,i%2?.035:.07)}});
-lame(G[5],t0+DUREE,.22);lame(G[2],t0+DUREE,.15);ton(130,t0+DUREE,.4,.4,50)};
-let ac=null,mix=null,vol=null,fin=0,muet=false;
-const jouer=()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
-if(!ac){ac=new A();vol=ac.createGain();mix=ac.createDynamicsCompressor();mix.connect(vol).connect(ac.destination);document.getElementById('son').hidden=false}
-ac.resume();if(ac.currentTime>=fin){musique(ac,mix,ac.currentTime+.15);fin=ac.currentTime+DUREE+1}}catch{}};
+// Pour changer la musique : remplacer le fichier musique.mp3
+const air=new Audio('musique.mp3');air.preload='auto';
+const jouer=()=>{document.getElementById('son').hidden=false;if(air.paused){air.currentTime=0;air.play().catch(()=>{})}};
+// Compteur anonyme : visites et cadeaux ouverts (seulement sur le site en ligne)
+const compter=k=>{if(location.hostname==='sawfranc.github.io')fetch('https://abacus.jasoncameron.dev/hit/sawfranc-voeux2027/'+k,{referrerPolicy:'no-referrer'}).catch(()=>{})};
+compter('visites');
 const $=i=>document.getElementById(i),c=$('sky'),x=c.getContext('2d'),cols=['#ffc93c','#ff7a59','#2fd6c5','#fff4e0','#ff8fc0'];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let P=[],until=0,next=0,run=false,last=0;
@@ -112,9 +96,9 @@ for(const p of P){p.vx*=.975;p.vy=p.vy*.975+60*d;p.x+=p.vx*d;p.y+=p.vy*d;x.globa
 x.globalAlpha=1;
 if(P.length||t<until)requestAnimationFrame(tick);else run=false};
 const go=()=>{if(calm)return;const t=performance.now();until=t+9000;next=0;if(!run){run=true;last=t;requestAnimationFrame(tick)}};
-$('open').addEventListener('click',()=>{$('open').hidden=true;$('card').hidden=false;jouer();$('again').hidden=calm;go()});
+$('open').addEventListener('click',()=>{$('open').hidden=true;$('card').hidden=false;jouer();compter('ouvertures');$('again').hidden=calm;go()});
 $('again').addEventListener('click',()=>{jouer();go()});
-$('son').addEventListener('click',()=>{muet=!muet;vol.gain.value=muet?0:1;$('son').classList.toggle('muet',muet);$('son').setAttribute('aria-label',muet?'Remettre le son':'Couper le son')});
-document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+$('son').addEventListener('click',()=>{const muet=air.muted=!air.muted;$('son').classList.toggle('muet',muet);$('son').setAttribute('aria-label',muet?'Remettre le son':'Couper le son')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)air.pause()});
 $('wa').href='https://wa.me/?text='+encodeURIComponent('🤗😇 Avez-vous vu ceci ???\n*La Grande Famille SAWADOGO* vous a envoyé un message surprise 🎁\n💁 *Ouvrez ceci* 👇\n'+location.href.split('#')[0]);
 }</script></body></html>

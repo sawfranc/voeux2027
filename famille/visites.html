@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Visites de la carte</title><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#3b1245;color:#fff4e0;font:700 19px/1.4 system-ui,sans-serif}
+b{display:block;font-size:84px;line-height:1.1;color:#ffc93c}p{margin:0 0 28px}button{font:inherit;padding:12px 24px;border:0;border-radius:24px;background:#fff4e0;color:#3b1245}</style></head><body>
+<p><b id="visites">…</b>visites de la carte</p><p><b id="ouvertures">…</b>cadeaux ouverts</p><button id="maj">Actualiser</button>
+<script>
+const lire=()=>['visites','ouvertures'].forEach(k=>{const e=document.getElementById(k);
+fetch('https://abacus.jasoncameron.dev/get/sawfranc-voeux2027/'+k,{cache:'no-store'}).then(r=>r.status===404?{value:0}:r.ok?r.json():Promise.reject()).then(d=>e.textContent=Number(d.value).toLocaleString('fr-FR')).catch(()=>e.textContent='?')});
+lire();document.getElementById('maj').addEventListener('click',lire);
+</script></body></html>
